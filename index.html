@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛡️ PhishGuard AI</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        .tab {
+            flex: 1;
+            padding: 15px;
+            font-size: 1rem;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .tab:hover { border-color: #667eea; transform: translateY(-2px); }
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+        textarea, input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            font-size: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-family: inherit;
+            margin-bottom: 15px;
+        }
+        textarea { resize: vertical; min-height: 120px; }
+        textarea:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(102,126,234,0.4); }
+        button:disabled { opacity: 0.6; cursor: not-allowed; }
+        .examples {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #e0e0e0;
+        }
+        .examples p {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .example-btn {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            text-align: left;
+            background: #f5f5f5;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .example-btn:hover { background: #e8e8e8; }
+        .results {
+            margin-top: 30px;
+            display: none;
+        }
+        .results.show { display: block; }
+        .risk-meter {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .risk-icon { font-size: 3rem; margin-bottom: 10px; }
+        .risk-score {
+            font-size: 4rem;
+            font-weight: bold;
+            line-height: 1;
+        }
+        .risk-label { font-size: 1rem; color: #666; margin-top: 5px; }
+        .risk-bar-container {
+            width: 100%;
+            height: 20px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        .risk-bar {
+            height: 100%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+        .risk-details {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+            padding-top: 20px;
+            border-top: 2px solid rgba(255,255,255,0.5);
+        }
+        .explanation {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 25px;
+        }
+        .explanation h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .explanation-list {
+            list-style: none;
+            padding: 0;
+        }
+        .explanation-item {
+            background: #f8f9fa;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #c33;
+        }
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 30px;
+            opacity: 0.8;
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛡️ PhishGuard AI</h1>
+            <p class="subtitle">Real-Time Phishing & Social Engineering Detection</p>
+        </header>
+
+        <div class="card">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('text')">📧 Text Message</button>
+                <button class="tab" onclick="switchTab('url')">🔗 URL</button>
+            </div>
+
+            <div id="text-input">
+                <textarea id="text-area" placeholder="Paste suspicious email, SMS, or WhatsApp message here..."></textarea>
+                <button onclick="analyze('text')">🔍 Analyze</button>
+                <div class="examples">
+                    <p>Try these examples:</p>
+                    <button class="example-btn" onclick="setExample('URGENT! Your account will be suspended. Click here immediately!')">URGENT! Your account will be suspended. Click here immediately!</button>
+                    <button class="example-btn" onclick="setExample('Congratulations! You\\'ve won $1,000,000. Claim now!')">Congratulations! You've won $1,000,000. Claim now!</button>
+                    <button class="example-btn" onclick="setExample('Hi, reminder about our meeting tomorrow at 3 PM.')">Hi, reminder about our meeting tomorrow at 3 PM.</button>
+                </div>
+            </div>
+
+            <div id="url-input" class="hidden">
+                <input type="text" id="url-field" placeholder="Enter URL to analyze (e.g., https://example.com)">
+                <button onclick="analyze('url')">🔍 Analyze</button>
+                <div class="examples">
+                    <p>Try these examples:</p>
+                    <button class="example-btn" onclick="setExample('http://bit.ly/suspicious-link')">http://bit.ly/suspicious-link</button>
+                    <button class="example-btn" onclick="setExample('http://192.168.1.1/verify-account.php')">http://192.168.1.1/verify-account.php</button>
+                    <button class="example-btn" onclick="setExample('https://www.google.com')">https://www.google.com</button>
+                </div>
+            </div>
+
+            <div id="error" class="error hidden"></div>
+
+            <div id="results" class="results">
+                <div class="risk-meter">
+                    <div class="risk-icon" id="risk-icon"></div>
+                    <div class="risk-score" id="risk-score"></div>
+                    <div class="risk-label">Risk Score</div>
+                    <div class="risk-bar-container">
+                        <div class="risk-bar" id="risk-bar"></div>
+                    </div>
+                    <div class="risk-details">
+                        <div><strong>Verdict:</strong> <span id="verdict"></span></div>
+                        <div><strong>Category:</strong> <span id="category"></span></div>
+                    </div>
+                </div>
+                <div class="explanation">
+                    <h3>🔍 Detailed Analysis</h3>
+                    <p>Here's why we classified this message with the given risk score:</p>
+                    <ul class="explanation-list" id="explanations"></ul>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Built with AI-powered threat detection | Hackathon 2026</p>
+        </footer>
+    </div>
+
+    <script>
+        let currentTab = 'text';
+
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (tab === 'text') {
+                document.getElementById('text-input').classList.remove('hidden');
+                document.getElementById('url-input').classList.add('hidden');
+            } else {
+                document.getElementById('text-input').classList.add('hidden');
+                document.getElementById('url-input').classList.remove('hidden');
+            }
+            
+            hideResults();
+        }
+
+        function setExample(text) {
+            if (currentTab === 'text') {
+                document.getElementById('text-area').value = text;
+            } else {
+                document.getElementById('url-field').value = text;
+            }
+        }
+
+        function hideResults() {
+            document.getElementById('results').classList.remove('show');
+            document.getElementById('error').classList.add('hidden');
+        }
+
+        async function analyze(type) {
+            hideResults();
+            
+            const input = type === 'text' 
+                ? document.getElementById('text-area').value 
+                : document.getElementById('url-field').value;
+            
+            if (!input.trim()) {
+                showError('Please enter some text or URL to analyze');
+                return;
+            }
+
+            const endpoint = type === 'text' ? '/api/analyze-text' : '/api/analyze-url';
+            const payload = type === 'text' ? { text: input } : { url: input };
+
+            try {
+                const response = await fetch(`http://localhost:8000${endpoint}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error('Analysis failed');
+
+                const result = await response.json();
+                displayResults(result);
+            } catch (error) {
+                showError('Failed to analyze. Make sure the backend server is running on port 8000.');
+            }
+        }
+
+        function displayResults(result) {
+            const score = result.risk_score;
+            const color = score >= 70 ? '#e74c3c' : score >= 40 ? '#f39c12' : '#27ae60';
+            const icon = score >= 70 ? '🚨' : score >= 40 ? '⚠️' : '✅';
+
+            document.getElementById('risk-icon').textContent = icon;
+            document.getElementById('risk-score').textContent = score;
+            document.getElementById('risk-score').style.color = color;
+            document.getElementById('risk-bar').style.width = score + '%';
+            document.getElementById('risk-bar').style.background = color;
+            document.getElementById('verdict').textContent = result.verdict;
+            document.getElementById('verdict').style.color = color;
+            document.getElementById('category').textContent = result.scam_category;
+
+            const explanationsList = document.getElementById('explanations');
+            explanationsList.innerHTML = '';
+            result.explanations.forEach(exp => {
+                const li = document.createElement('li');
+                li.className = 'explanation-item';
+                li.textContent = exp;
+                explanationsList.appendChild(li);
+            });
+
+            document.getElementById('results').classList.add('show');
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('error');
+            errorDiv.textContent = '⚠️ ' + message;
+            errorDiv.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
